@@ -43,6 +43,8 @@ POSTGRE_PORT=5432
 POSTGRE_HOST=db
 ```
 
+To reuse PostgreSQL connections between requests, set `POSTGRE_CONN_MAX_AGE` to the number of seconds to keep them open. Leave it at the default of `0` when you run a threaded server.
+
 ### Create connection with Docker Compose
 
 When you start Label Studio using Docker Compose, you start it using a PostgreSQL database:
