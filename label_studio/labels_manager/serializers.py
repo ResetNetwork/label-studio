@@ -1,3 +1,4 @@
+from core.serializer_fields import PermittedRelatedField
 from django.conf import settings
 from django.db import transaction
 from projects.models import Project
@@ -88,7 +89,7 @@ class LabelListSerializer(serializers.ListSerializer):
 class LabelCreateSerializer(serializers.ModelSerializer):
     created_by = serializers.PrimaryKeyRelatedField(required=False, read_only=True)
     organization = serializers.PrimaryKeyRelatedField(required=False, read_only=True)
-    project = serializers.PrimaryKeyRelatedField(queryset=Project.objects.all())
+    project = PermittedRelatedField(queryset=Project.objects.all())
     from_name = serializers.CharField()
 
     class Meta:
@@ -98,6 +99,7 @@ class LabelCreateSerializer(serializers.ModelSerializer):
 
 
 class LabelLinkSerializer(FlexFieldsModelSerializer):
+    serializer_related_field = PermittedRelatedField
     annotations_count = serializers.IntegerField(read_only=True)
 
     class Meta:

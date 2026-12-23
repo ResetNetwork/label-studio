@@ -13,13 +13,14 @@ class TestSDKPredictionValidation:
     """Comprehensive tests for prediction validation using Label Studio SDK"""
 
     @pytest.fixture(autouse=True)
-    def setup(self, django_db_setup, django_db_blocker):
+    def setup(self, django_db_setup, django_db_blocker, business_client):
         """Set up test environment with user, organization, project, and task using factories"""
         with django_db_blocker.unblock():
             self.user = UserFactory()
             self.organization = OrganizationFactory(created_by=self.user)
             self.user.active_organization = self.organization
             self.user.save()
+            self.organization.add_user(business_client.user)
 
             # Create a project with a comprehensive label configuration
             self.project = ProjectFactory(

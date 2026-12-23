@@ -194,12 +194,12 @@ class TaskListAPI(DMTaskListAPI):
         context = super().get_serializer_context()
         project_id = self.request.data.get('project')
         if project_id:
-            context['project'] = generics.get_object_or_404(Project, pk=project_id)
+            context['project'] = generics.get_object_or_404(Project.objects.for_user(self.request.user), pk=project_id)
         return context
 
     def perform_create(self, serializer):
         project_id = self.request.data.get('project')
-        project = generics.get_object_or_404(Project, pk=project_id)
+        project = generics.get_object_or_404(Project.objects.for_user(self.request.user), pk=project_id)
         instance = serializer.save(project=project)
         emit_webhooks_for_instance(
             self.request.user.active_organization, project, WebhookAction.TASKS_CREATED, [instance]
@@ -865,7 +865,7 @@ class AnnotationsListAPI(GetParentObjectMixin, generics.ListCreateAPIView):
 
 
 @extend_schema(exclude=True)
-class AnnotationDraftListAPI(generics.ListCreateAPIView):
+class AnnotationDraftListAPI(GetParentObjectMixin, generics.ListCreateAPIView):
     parser_classes = (JSONParser, MultiPartParser, FormParser)
     serializer_class = AnnotationDraftSerializer
     permission_required = ViewClassPermission(
@@ -873,18 +873,21 @@ class AnnotationDraftListAPI(generics.ListCreateAPIView):
         POST=all_permissions.annotations_create,
     )
     permission_classes = (IsAuthenticated, AnnotationsPermission)
+    parent_queryset = Task.objects.all()
     queryset = AnnotationDraft.objects.all()
 
     def filter_queryset(self, queryset):
-        task_id = self.kwargs['pk']
-        return queryset.filter(task_id=task_id)
+        return queryset.filter(task=self.parent_object)
 
     def perform_create(self, serializer):
-        task_id = self.kwargs['pk']
+        task = self.parent_object
         annotation_id = self.kwargs.get('annotation_id')
         user = self.request.user
-        logger.debug(f'User {user} is going to create draft for task={task_id}, annotation={annotation_id}')
-        serializer.save(task_id=self.kwargs['pk'], annotation_id=annotation_id, user=self.request.user)
+        logger.debug(f'User {user} is going to create draft for task={task.id}, annotation={annotation_id}')
+        annotation = (
+            generics.get_object_or_404(Annotation, pk=annotation_id, task=task) if annotation_id is not None else None
+        )
+        serializer.save(task=task, annotation=annotation, user=user)
 
 
 @extend_schema(exclude=True)

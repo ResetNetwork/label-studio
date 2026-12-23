@@ -426,6 +426,7 @@ def invite_client_to_project(client, project):
     if apps.is_installed('annotators'):
         return client.get(f'/annotator/invites/{project.token}/')
     else:
+        project.organization.add_user(client.user)
         return SimpleNamespace(status_code=200)
 
 

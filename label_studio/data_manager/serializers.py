@@ -5,6 +5,7 @@ import os
 import ujson as json
 from core.current_request import CurrentContext
 from core.feature_flags import flag_set
+from core.serializer_fields import PermittedRelatedField
 from data_manager.models import Filter, FilterGroup, View
 from django.conf import settings
 from django.db import transaction
@@ -140,6 +141,7 @@ class FilterGroupSerializer(serializers.ModelSerializer):
 
 
 class ViewSerializer(serializers.ModelSerializer):
+    serializer_related_field = PermittedRelatedField
     filter_group = FilterGroupSerializer(required=False)
 
     class Meta:

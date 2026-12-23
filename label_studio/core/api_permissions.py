@@ -30,31 +30,14 @@ class UserWithEditPermission(BasePermission):
 
 class AnnotationsPermission(BasePermission):
     def has_object_permission(self, request, view, obj):
-        # Super user has all access
-        if request.user.is_reset_super_user:
-            return True
-
-        if getattr(view, "action", None) in ["create", "update", "partial_update",'destroy']:
-            return True
-
-        ANNOTATION_PERMISSION_METHODS = ('GET', 'PUT', 'PATCH', 'POST', 'HEAD', 'OPTIONS')
-        if request.method in ANNOTATION_PERMISSION_METHODS:
-            return True
-
-        return obj.has_permission(request.user)
+        return request.user.is_reset_super_user or obj.has_permission(request.user)
 
     def has_permission(self, request, view):
-        # Super user has all access
-        if request.user.is_reset_super_user:
-            return True
-
-        if getattr(view, "action", None) in ["create", "update", "partial_update",'destroy']:
-            return True
-
-        ANNOTATION_PERMISSION_METHODS = ('GET', 'PUT', 'PATCH', 'POST', 'HEAD', 'OPTIONS')
-        if request.method in ANNOTATION_PERMISSION_METHODS:
-            return True
-        return False
+        return (
+            request.user.is_reset_super_user
+            or request.method != 'DELETE'
+            or getattr(view, 'action', None) == 'destroy'
+        )
 
 
 class AnnotationDraftPermission(AnnotationsPermission):
