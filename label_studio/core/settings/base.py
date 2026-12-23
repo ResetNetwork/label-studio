@@ -168,6 +168,9 @@ DATABASES_ALL = {
         'NAME': get_env('POSTGRE_NAME', 'postgres'),
         'HOST': get_env('POSTGRE_HOST', 'localhost'),
         'PORT': int(get_env('POSTGRE_PORT', '5432')),
+        # Keep at 0 under threaded servers, where each thread would hold its own connection.
+        'CONN_MAX_AGE': int(get_env('POSTGRE_CONN_MAX_AGE', '0')),
+        'CONN_HEALTH_CHECKS': True,
     },
     DJANGO_DB_MYSQL: {
         'ENGINE': 'django.db.backends.mysql',
