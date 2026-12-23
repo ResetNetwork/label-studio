@@ -7,6 +7,7 @@ import ujson as json
 from core.current_request import CurrentContext, get_current_request
 from core.feature_flags import flag_set
 from core.label_config import replace_task_data_undefined_with_config_field
+from core.serializer_fields import PermittedRelatedField
 from core.utils.common import load_func, retry_database_locked
 from core.utils.db import fast_first
 from core.utils.exceptions import extract_message
@@ -79,6 +80,7 @@ class AnnotationResultField(serializers.JSONField):
 
 
 class PredictionSerializer(ModelSerializer):
+    serializer_related_field = PermittedRelatedField
     result = PredictionResultField()
     model_version = serializers.CharField(
         allow_blank=True,
@@ -141,6 +143,7 @@ class AnnotationSerializer(FlexFieldsModelSerializer):
     if present, preventing N+1 queries. Use .with_state() on your queryset.
     """
 
+    serializer_related_field = PermittedRelatedField
     state = FSMStateField(read_only=True)  # FSM state - automatically uses annotation if present
     """"""
 
@@ -284,6 +287,8 @@ class TaskSimpleSerializer(FlexFieldsModelSerializer):
 
 class BaseTaskSerializer(FlexFieldsModelSerializer):
     """Task Serializer with project scheme configs validation"""
+
+    serializer_related_field = PermittedRelatedField
 
     def project(self, task=None):
         """Take the project from context"""
@@ -847,6 +852,7 @@ class AnnotationDraftSerializer(ModelSerializer):
     if present, preventing N+1 queries. Use .with_state() on your queryset.
     """
 
+    serializer_related_field = PermittedRelatedField
     state = FSMStateField(read_only=True)  # FSM state - automatically uses annotation if present
     user = serializers.CharField(default=serializers.CurrentUserDefault())
     created_username = serializers.SerializerMethodField(default='', read_only=True, help_text='User name string')

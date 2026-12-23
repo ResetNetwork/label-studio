@@ -881,7 +881,6 @@ class FileUploadListAPI(generics.mixins.ListModelMixin, generics.mixins.DestroyM
 )
 class FileUploadAPI(generics.RetrieveUpdateDestroyAPIView):
     parser_classes = (JSONParser, MultiPartParser, FormParser)
-    permission_classes = (IsAuthenticated,)
     serializer_class = FileUploadSerializer
     queryset = FileUpload.objects.all()
 

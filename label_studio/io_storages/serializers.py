@@ -2,6 +2,7 @@
 """
 import os
 
+from core.serializer_fields import PermittedRelatedField
 from django.conf import settings
 from io_storages.base_models import ExportStorage, ImportStorage
 from rest_framework import serializers
@@ -13,6 +14,7 @@ from label_studio.core.utils.common import load_func
 
 
 class ImportStorageSerializer(serializers.ModelSerializer):
+    serializer_related_field = PermittedRelatedField
     type = serializers.ReadOnlyField(default=os.path.basename(os.path.dirname(__file__)))
     synchronizable = serializers.BooleanField(required=False, default=True)
 
@@ -29,6 +31,7 @@ class ImportStorageSerializer(serializers.ModelSerializer):
 
 
 class ExportStorageSerializer(serializers.ModelSerializer):
+    serializer_related_field = PermittedRelatedField
     type = serializers.ReadOnlyField(default=os.path.basename(os.path.dirname(__file__)))
     synchronizable = serializers.BooleanField(required=False, default=True)
 

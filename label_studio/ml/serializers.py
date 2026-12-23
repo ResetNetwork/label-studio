@@ -1,5 +1,6 @@
 """This file and its contents are licensed under the Apache License 2.0. Please see the included NOTICE for copyright information and LICENSE for a copy of the license.
 """
+from core.serializer_fields import PermittedRelatedField
 from core.utils.io import validate_upload_url
 from django.conf import settings
 from drf_spectacular.utils import extend_schema_field
@@ -12,6 +13,7 @@ class MLBackendSerializer(serializers.ModelSerializer):
     Serializer for MLBackend model.
     """
 
+    serializer_related_field = PermittedRelatedField
     readable_state = serializers.SerializerMethodField()
     basic_auth_pass = serializers.CharField(write_only=True, required=False, allow_null=True, allow_blank=True)
     basic_auth_pass_is_set = serializers.SerializerMethodField()
