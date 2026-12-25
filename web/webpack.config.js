@@ -13,6 +13,7 @@ require("dotenv").config({
 // to avoid version mismatches between the root webpack and the NX-bundled webpack.
 const nxWebpack = require("@nx/webpack/node_modules/webpack");
 const { EnvironmentPlugin, DefinePlugin } = nxWebpack;
+const MiniCssExtractPlugin = require("@nx/webpack/node_modules/mini-css-extract-plugin");
 const TerserPlugin = require("terser-webpack-plugin");
 const CssMinimizerPlugin = require("css-minimizer-webpack-plugin");
 
@@ -106,6 +107,12 @@ module.exports = composePlugins(
               : "auto",
         scriptType: "text/javascript",
       };
+
+      if (!isDevelopment) {
+        config.output.chunkFilename = "[name].[contenthash].js";
+        const cssExtractor = config.plugins.find((plugin) => plugin instanceof MiniCssExtractPlugin);
+        if (cssExtractor) cssExtractor.options.chunkFilename = "[name].[contenthash].css";
+      }
 
       config.optimization = {
         runtimeChunk: "single",
